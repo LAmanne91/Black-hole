@@ -1,7 +1,8 @@
-const CACHE_NAME = 'singularity-magic-v1';
+const CACHE_NAME = 'singularity-magic-v2';
 const ASSETS = [
     './',
     './index.html',
+    './manifest.json',
     './image.jpeg'
 ];
 
