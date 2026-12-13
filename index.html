@@ -6,9 +6,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Singularity">
-    <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" href="./image.jpg">
     <title>Singularity Magic</title>
     <style>
         * {
@@ -51,6 +48,7 @@
             pointer-events: none;
             animation: twinkle 3s infinite alternate ease-in-out;
         }
+        /* Disposition en triangle subtil imitant des étoiles */
         .dot-1 { top: 18px; right: 22px; width: 3px; height: 3px; animation-delay: 0s; }
         .dot-2 { top: 28px; right: 42px; width: 2.5px; height: 2.5px; animation-delay: 1.1s; }
         .dot-3 { top: 42px; right: 26px; width: 3.5px; height: 3.5px; animation-delay: 2.2s; }
@@ -196,8 +194,8 @@
 <body>
 
     <div id="rotate-hint">
-        <p style="font-size: 18px; margin-bottom: 8px;">Pivoter l'iPhone en mode paysage</p>
-        <p style="font-size: 13px; color: #888;">Ajoutez à l'écran d'accueil via Partager pour le plein écran total</p>
+        <p style="font-size: 18px; margin-bottom: 8px;">Pivoter l'appareil en mode paysage</p>
+        <p style="font-size: 13px; color: #888;">Touchez l'écran pour passer en plein écran</p>
     </div>
 
     <canvas id="glcanvas"></canvas>
@@ -248,6 +246,7 @@
     </div>
 
     <script>
+        // Enregistrement du Service Worker pour fonctionnement hors-ligne
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -257,14 +256,16 @@
         const canvas = document.getElementById('glcanvas');
         const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
 
+        // Paramètres sauvegardés en local
         const state = {
             bhRadius: parseFloat(localStorage.getItem('bhRadius')) || 0.18,
-            targetPresence: 1.0,
+            targetPresence: 1.0, // 1.0 = trou noir actif, 0.0 = fond étoilé classique
             currentPresence: 1.0,
             starIntensity: parseFloat(localStorage.getItem('starIntensity')) || 1.0,
             brightness: parseFloat(localStorage.getItem('brightness')) || 1.0
         };
 
+        // Shaders WebGL pour lentille gravitationnelle et rotation réaliste
         const vsSource = `
             attribute vec2 a_position;
             varying vec2 v_uv;
@@ -281,10 +282,12 @@
             uniform sampler2D u_image;
             uniform float u_time;
             uniform float u_aspect;
-            uniform float u_bhRadius;
-            uniform float u_presence;
+            uniform float u_bhRadius;      // Rayon de l'horizon des événements (en hauteur d'écran)
+            uniform float u_presence;      // 1.0 = actif, 0.0 = disparu (fond étoilé classique)
             uniform float u_starIntensity;
             uniform float u_brightness;
+
+            #define PI 3.14159265359
 
             mat2 rot(float a) {
                 float s = sin(a);
@@ -292,19 +295,24 @@
                 return mat2(c, -s, s, c);
             }
 
+            // Échantillonnage de la photo en évitant le trou noir central de l'image d'origine
             vec3 sampleCleanSky(vec2 uv) {
                 vec2 center = vec2(0.5, 0.5);
                 vec2 d = uv - center;
                 float r = length(d);
+                // L'image d'origine a un trou noir au centre (~0.18 de rayon).
+                // On remappe l'intérieur pour avoir un champ d'étoiles continu quand le trou noir disparaît.
                 if (r < 0.28) {
                     float remappedR = 0.28 + (0.28 - r) * 0.85;
                     vec2 dir = r > 0.0001 ? d / r : vec2(1.0, 0.0);
                     uv = center + dir * remappedR;
                 }
+                // Miroir fluide aux bords pour une rotation infinie sans coupure
                 vec2 mUv = abs(mod(uv - 1.0, 2.0) - 1.0);
                 return texture2D(u_image, mUv).rgb;
             }
 
+            // Générateur d'étoiles procédurales subtiles pour enrichir le fond
             float starField(vec2 p, float scale, float seed) {
                 vec2 id = floor(p * scale);
                 vec2 gv = fract(p * scale) - 0.5;
@@ -325,27 +333,34 @@
                 float r = length(p);
                 float effectiveRadius = u_bhRadius * u_presence;
 
+                // Rotation lente du ciel de fond
                 vec2 baseRotP = rot(u_time * 0.035) * p;
                 vec2 skyUv = vec2(baseRotP.x / u_aspect, baseRotP.y) + center;
 
+                // Calcul de la lentille gravitationnelle (Anneau d'Einstein + effet tourbillon)
                 float rs = effectiveRadius;
                 vec3 color = vec3(0.0);
 
                 if (u_presence > 0.001) {
+                    // Déviation gravitationnelle inversement proportionnelle au rayon
                     float bendStrength = (rs * rs * 1.45) / max(r * r, 0.0001);
                     bendStrength = clamp(bendStrength, 0.0, 4.5);
 
+                    // Entraînement du référentiel (Frame-dragging / effet Kerr) proche de l'horizon
                     float swirlAngle = (rs * 1.8) / max(r, rs * 0.85) * u_presence;
                     vec2 lensedP = rot(u_time * 0.035 + swirlAngle * 0.35 + u_time * 0.18 * exp(-r / max(rs, 0.01))) * p;
 
+                    // Compression optique vers l'anneau d'Einstein
                     vec2 distortedP = lensedP * (1.0 - bendStrength * 0.42);
                     vec2 lensedUv = vec2(distortedP.x / u_aspect, distortedP.y) + center;
 
                     vec3 texColor = sampleCleanSky(lensedUv);
 
+                    // Anneau de photons / disque d'accrétion gravitationnel subtil et réaliste
                     float einsteinRing = exp(-pow((r - rs * 1.28) / max(rs * 0.22, 0.005), 2.0));
                     float innerGlow = exp(-pow((r - rs * 1.04) / max(rs * 0.06, 0.002), 2.0));
 
+                    // Rotation des micro-particules dans l'anneau
                     float angle = atan(p.y, p.x);
                     float ringNoise = 0.85 + 0.15 * sin(angle * 3.0 - u_time * 1.6) * cos(angle * 5.0 + u_time * 1.1);
 
@@ -354,19 +369,23 @@
 
                     color = texColor + ringTint + photonTint;
 
+                    // Ajout d'étoiles fines déformées par la lentille
                     float stars1 = starField(distortedP + vec2(u_time * 0.005), 28.0, 1.0);
                     float stars2 = starField(distortedP * 1.3 - vec2(u_time * 0.003), 45.0, 7.0);
                     color += vec3(stars1 + stars2) * u_starIntensity;
 
+                    // Horizon des événements : noir absolu pour dissimuler l'objet réel
                     float horizonMask = smoothstep(rs * 0.97, rs * 1.02, r);
                     color *= horizonMask;
                 } else {
+                    // Mode fond étoilé classique (après double-clic sur le trou noir)
                     color = sampleCleanSky(skyUv);
                     float stars1 = starField(baseRotP + vec2(u_time * 0.005), 28.0, 1.0);
                     float stars2 = starField(baseRotP * 1.3 - vec2(u_time * 0.003), 45.0, 7.0);
                     color += vec3(stars1 + stars2) * u_starIntensity;
                 }
 
+                // Ajustement de l'intensité des étoiles (contraste des hautes lumières) et luminosité
                 float lum = dot(color, vec3(0.299, 0.587, 0.114));
                 vec3 starBoost = smoothstep(0.35, 0.95, lum) * color * (u_starIntensity - 1.0);
                 color = max(vec3(0.0), color + starBoost) * u_brightness;
@@ -406,6 +425,7 @@
         const uStarIntensity = gl.getUniformLocation(program, 'u_starIntensity');
         const uBrightness = gl.getUniformLocation(program, 'u_brightness');
 
+        // Chargement de l'image
         const texture = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([5, 8, 15, 255]));
@@ -430,6 +450,7 @@
         }
         window.addEventListener('resize', resize);
 
+        // Gestion de l'interface de calibrage
         const secretTrigger = document.getElementById('secret-trigger');
         const settingsPanel = document.getElementById('settings-panel');
         const closeSettings = document.getElementById('close-settings');
@@ -444,6 +465,7 @@
         sliderBrightness.value = state.brightness;
 
         function updateRulerUI() {
+            // Diamètre réel en pixels CSS sur l'écran
             const diameterPx = Math.round(window.innerHeight * state.bhRadius * 2);
             const clampedBarWidth = Math.min(diameterPx, 260);
             visualRuler.style.width = clampedBarWidth + 'px';
@@ -472,6 +494,7 @@
             updateRulerUI();
         });
 
+        // Double tap / double clic fiable sur mobile et ordinateur
         function addDoubleTapListener(element, callback) {
             let lastTap = 0;
             element.addEventListener('pointerdown', (e) => {
@@ -488,6 +511,7 @@
             });
         }
 
+        // 1. Double-clic sur les 3 étoiles en triangle (coin supérieur droit) -> Ouvre les paramètres
         addDoubleTapListener(secretTrigger, () => {
             settingsPanel.classList.toggle('visible');
             updateRulerUI();
@@ -497,6 +521,7 @@
             settingsPanel.classList.remove('visible');
         });
 
+        // 2. Double-clic sur le trou noir -> Le fait disparaître vers un fond étoilé classique (et inversement)
         addDoubleTapListener(canvas, (e) => {
             if (settingsPanel.classList.contains('visible')) return;
 
@@ -510,6 +535,7 @@
             }
         });
 
+        // Passage en plein écran au premier toucher (pratique sur tablette/téléphone)
         document.body.addEventListener('click', () => {
             if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
                 document.documentElement.requestFullscreen().catch(() => {});
@@ -521,6 +547,8 @@
 
         function render(now) {
             const elapsed = (now - startTime) * 0.001;
+
+            // Transition fluide lors de l'apparition/disparition du trou noir
             state.currentPresence += (state.targetPresence - state.currentPresence) * 0.07;
 
             gl.uniform1f(uTime, elapsed);
