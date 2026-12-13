@@ -1,9 +1,8 @@
-const CACHE_NAME = 'singularity-magic-v2';
+const CACHE_NAME = 'singularity-magic-v3';
 const ASSETS = [
     './',
     './index.html',
-    './manifest.json',
-    './image.jpeg'
+    './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -26,8 +25,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
     event.respondWith(
-        caches.match(event.request).then((cachedResponse) => {
-            return cachedResponse || fetch(event.request);
-        })
+        fetch(event.request)
+            .then((response) => {
+                const clone = response.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                return response;
+            })
+            .catch(() => caches.match(event.request))
     );
 });
