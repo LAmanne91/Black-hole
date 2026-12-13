@@ -1,3 +1,70 @@
+
+Gemini
+Nouvelle discussion
+Bibliothèque
+Images
+Planifié
+Personnaliser
+
+Plus
+Nouveau notebook
+Appli Magie Trou Noir
+Agent SEO et GEO
+Fausse appli bancaire
+App Web GitHub
+Frise grecque 30mm
+Création d'une fausse application Notes iPhone
+Création d'une fausse application Notes iPhone
+Le Verre Volant et la Psychokinésie
+Magie : Tablettes et Ardoises Transparentes
+Référence Tour de Cartes Jerry Sadowitz
+Références Magie "Power of Darkness"
+Références Magie : Paper Balls Over the Head
+colorisation façon vieille affiche de magie. Titre "Magiciennes" avec vieille typo. 
+The text 'CHRIS HENRI' written in a single line, using a bold serif style similar to a fantasy fire logo. Letters are engulfed in realistic flames (orange, yellow, red), with glowing edges, embers and subtle smoke. Clean composition, centered, no distortion, no extra effects. Transparent background (PNG cut-out), no background visible. High contrast, sharp details, cinematic lighting, simple and readable design
+génération image Boîte de jouet pour enfant au format étroit vertical (55×40×150 mm), design vintage années 60-70, illustrant un jeu de “balle flottante”. Style graphique rétro inspiré des anciens emballages de jouets éducatifs. Illustration principale : un enfant souriant souffle dans un petit tube et fait léviter une balle légère au-dessus (effet de flottement visible). Style dessin simple, couleurs légèrement passées, texture papier imprimé ancien. Ajouter des pictogrammes pédagogiques en style jouet : souffle dans le tube la balle s’élève maintenir en équilibre (icônes simples, rondes, type années 70) Texte en FRANÇAIS uniquement : Titre : “LA BALLE FLOTTANTE” Sous-titre : “Jeu d’adresse et de souffle” Instructions courtes : “Souffle doucement pour faire flotter la balle ! Garde-la en équilibre dans l’air.” Design : fond crème jauni, palette rétro (rouge, bleu, jaune, vert doux), typographie vintage enfantine, légère usure et grain d’impression. Ajouter une petite marque discrète : “LUXFERRE” en bas de la boîte. Style global : illustration plate, rétro, jouet éducatif, nostalgique, packaging ancien, propre et lisible, sans éléments modernes.
+Ancient coin collection, Chinese cash coin style with circular hole in the center, 3.8 cm diameter, arranged in a clean symmetrical grid (3x3 or 3x4), gold engraved metal on deep black background, high contrast, realistic metallic lighting. Each coin features a unique Art Nouveau design: flowing organic lines, floral patterns, feminine figures, butterflies, celestial elements, nature-inspired motifs. Elegant curved compositions wrapping around the central hole, harmonious balance, refined ornamental engraving, no clutter. Double circular border with subtle engraved texture, fine radial lines emanating outward, precise craftsmanship. Fusion of antique coin aesthetic and Art Nouveau style, highly detailed, sharp engraving, symmetrical layout, luxurious and timeless look. + génération image . style abstrait
+Night Landscape Backdrop Generation
+
+Activité
+Vailly-sur-Aisne, France
+D'après votre adresse IP
+Conversation avec Gemini
+Web app github ,
+
+utilise la photo et créer comme une vidéo d’un trou noir qui tourne avec les vrai effet optique.
+
+le but , l’utiliser en magie pour faire apparaître et disparaître des objet réel.
+
+utilisation en paysage.
+
+dans le coin supérieur droit . 3 petits points en triangle forme des étoiles. En double cliquant on tombe sur une paramètre.
+
+le paramètres permet de faire varier la grosseur du troue noir. Réglette visuel.
+
+l’intensite des étoiles et de la luminosité.
+
+si on double clique sur le trou noir. Il disparaît et l’écran devient un fond etoilé classique
+
+
+
+index + Sw + photo
+
+Voici les fichiers complets prêts à être hébergés sur GitHub Pages pour votre application web de magie (PWA fonctionnant hors-ligne).
+
+Structure du dépôt GitHub
+Placez ces trois fichiers à la racine de votre dépôt GitHub :
+
+index.html (le code complet avec le shader optique WebGL)
+
+sw.js (le Service Worker pour le mode hors-ligne sur scène)
+
+image.jpeg (votre photo fournie, renommée exactement image.jpeg)
+
+1. Fichier index.html
+Il utilise WebGL pour calculer en temps réel la distorsion gravitationnelle (lentille d'Einstein) et la rotation sur votre image, offrant un rendu vidéo fluide à 60 images/seconde sans aucune coupure.
+
+HTML
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -566,3 +633,918 @@
     </script>
 </body>
 </html>
+2. Fichier sw.js (Service Worker)
+Ce fichier met en cache l'application et la photo dans le navigateur afin qu'il n'y ait aucun temps de chargement ni dépendance au réseau pendant votre prestation.
+
+JavaScript
+const CACHE_NAME = 'singularity-magic-v1';
+const ASSETS = [
+    './',
+    './index.html',
+    './image.jpeg'
+];
+
+self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    );
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys().then((keys) =>
+            Promise.all(
+                keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+            )
+        )
+    );
+    self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+    event.respondWith(
+        caches.match(event.request).then((cachedResponse) => {
+            return cachedResponse || fetch(event.request);
+        })
+    );
+});
+Fonctionnement en prestation
+Accès caché aux réglages : Double-tapez sur les 3 petites étoiles formant un triangle tout en haut à droite. Ajustez la taille du trou noir à l'aide de la réglette visuelle pour qu'elle corresponde exactement au diamètre de votre pièce, balle ou objet réel. Les réglages restent mémorisés même si vous fermez l'écran.
+
+Révélation / Disparition magique : Double-tapez directement sur le trou noir central pour le dissoudre en douceur et laisser place au ciel étoilé classique (un second double-tap au centre le fait réapparaître).
+
+Fait des fichier coll le pr iPhone dans github
+
+Vos fichiers prêts à déposer directement sur GitHub (avec prise en charge plein écran et hors-ligne optimisée pour iPhone) sont prêts :
+
+index.html 
+
+Icône HTML
+index
+ HTML 
+sw.js 
+
+Icône JS
+sw
+ JS 
+manifest.json 
+
+Icône JSON
+manifest
+ JSON 
+Installation rapide sur iPhone via GitHub
+Dépôt GitHub : Créez un dépôt sur GitHub et importez ces 3 fichiers ainsi que votre photo renommée exactement image.jpeg (tout en minuscules).
+
+Activation GitHub Pages : Allez dans Settings > Pages, sélectionnez la branche main (dossier /root) et cliquez sur Save.
+
+Plein écran total sur iPhone (sans barre Safari) :
+
+Ouvrez le lien GitHub Pages dans Safari sur votre iPhone.
+
+Touchez l'icône Partager (carré avec flèche vers le haut) puis Sur l'écran d'accueil.
+
+Lancez l'application depuis l'icône créée sur votre écran d'accueil : elle s'ouvrira en plein écran total, en mode paysage et fonctionnera même en mode avion.
+
+Change la vidéo, seul la couronne autour du troue noir doit bouger.
+
+inspire toi cette distortion d'image autour du trou noir. https://packaged-media.redd.it/mhr8lcphlzxe1/pb/m2-res_480p.mp4?m=DASHPlaylist.mpd&var=sgpssan&v=1&e=1797188400&s=c25041a57f802a8fc790a81aa0a4d91020e00705
+
+
+
+le fond étoile ne bouge pas, image fix.
+
+quand il y a un double tab sur le trou noir , le troue noir disparai et il y a une image fix.
+
+
+
+L'image est accessible en portrai et paysage mais en full screen.
+
+
+
+dans les option on peu changer la couleur du trou noir, plus, vert, plus violet, plus bleu, plus rouge, ou plus orange, ou plus noir et blanc.
+
+
+
+coin suppérieur gauche, 4 étoile en carré fix, qui permettent d'activer la caméra de derière et qui affiche l'image dans le trou noir, sans déborder
+
+Les fichiers mis à jour sont prêts pour GitHub :
+
+index.html 
+
+Icône HTML
+index
+ HTML 
+sw.js 
+
+Icône JS
+sw
+ JS 
+manifest.json 
+
+Icône JSON
+manifest
+{
+  "name": "Singularity Magic",
+  "short_name": "Singularity",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./image.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
+Ce qui a été mis à jour
+Fond étoilé fixe + couronne animée : Le fond étoilé reste fixe (image.jpeg) sans rotation globale ; seule la couronne gravitationnelle autour du trou noir se déforme et tourne avec un effet de lentille inspiré de la vidéo.
+
+Portrait et paysage en plein écran : L'affichage s'adapte librement aux deux orientations (orientation: any, 100dvh, viewport-fit=cover) sans verrouillage d'orientation.
+
+Double-tap sur le trou noir : Fait disparaître le trou noir pour laisser apparaître l'image fixe (et un second double-tap fait réapparaître le trou noir).
+
+Couleurs dans les paramètres (double-tap sur les 3 étoiles en triangle en haut à droite) : Choix entre Naturel, Vert, Violet, Bleu, Rouge, Orange et Noir et blanc, en plus de la grosseur (avec réglette), l'intensité des étoiles et la luminosité.
+
+Caméra arrière dans le trou noir (4 étoiles en carré fixe en haut à gauche) : Active ou coupe la caméra arrière (environment) et affiche son flux à l'intérieur du disque du trou noir, découpé circulairement sans déborder.
+
+Pensez à bien garder votre image renommée image.jpeg à la racine du dépôt GitHub et à recharger l'application sur iPhone (ou la réajouter à l'écran d'accueil) pour mettre à jour le cache du Service Worker.
+
+
+
+
+
+
+Gemini est une IA et peut se tromper, y compris sur des personnes. Votre confidentialité et GeminiS'ouvre dans une nouvelle fenêtre
+
+Analyse…
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Singularity">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./image.jpeg">
+    <title>Singularity Magic</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            background: #000;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        #cam-video {
+            position: fixed;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Coin supérieur gauche : 4 étoiles en carré fixe -> Caméra arrière dans le trou noir */
+        #cam-trigger {
+            position: fixed;
+            top: max(8px, env(safe-area-inset-top));
+            left: max(8px, env(safe-area-inset-left));
+            width: 76px;
+            height: 76px;
+            z-index: 20;
+            cursor: pointer;
+        }
+        .cam-star {
+            position: absolute;
+            width: 3.5px;
+            height: 3.5px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #fff, 0 0 12px rgba(200, 225, 255, 0.85);
+            pointer-events: none;
+        }
+        .cam-star.active {
+            background: #86efac;
+            box-shadow: 0 0 8px #4ade80, 0 0 14px rgba(74, 222, 128, 0.9);
+        }
+        .c-tl { top: 14px; left: 14px; }
+        .c-tr { top: 14px; left: 36px; }
+        .c-bl { top: 36px; left: 14px; }
+        .c-br { top: 36px; left: 36px; }
+
+        /* Coin supérieur droit : 3 étoiles en triangle fixe -> Paramètres (double-tap) */
+        #secret-trigger {
+            position: fixed;
+            top: max(8px, env(safe-area-inset-top));
+            right: max(8px, env(safe-area-inset-right));
+            width: 84px;
+            height: 84px;
+            z-index: 20;
+            cursor: pointer;
+        }
+        .star-dot {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #fff, 0 0 12px rgba(200, 220, 255, 0.8);
+            pointer-events: none;
+        }
+        .dot-1 { top: 14px; right: 18px; width: 3px; height: 3px; }
+        .dot-2 { top: 24px; right: 38px; width: 2.5px; height: 2.5px; }
+        .dot-3 { top: 38px; right: 22px; width: 3.5px; height: 3.5px; }
+
+        /* Panneau de configuration caché */
+        #settings-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 350px;
+            max-width: 92vw;
+            max-height: 88dvh;
+            overflow-y: auto;
+            background: rgba(12, 15, 24, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 20px;
+            color: #fff;
+            z-index: 50;
+            display: none;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.92);
+        }
+        #settings-panel.visible {
+            display: block;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+        .panel-header h2 {
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #93c5fd;
+        }
+        #close-settings {
+            background: rgba(255,255,255,0.12);
+            border: none;
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .control-group {
+            margin-bottom: 16px;
+        }
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 4px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #60a5fa;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(96, 165, 250, 0.8);
+        }
+
+        /* Règle visuelle de calibrage d'objet */
+        .ruler-container {
+            margin-top: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        .ruler-bar-wrap {
+            position: relative;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #visual-ruler {
+            height: 4px;
+            background: #60a5fa;
+            position: relative;
+            transition: width 0.05s linear;
+        }
+        #visual-ruler::before, #visual-ruler::after {
+            content: '';
+            position: absolute;
+            top: -6px;
+            width: 2px;
+            height: 16px;
+            background: #60a5fa;
+        }
+        #visual-ruler::before { left: 0; }
+        #visual-ruler::after { right: 0; }
+        .ruler-text {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        /* Sélecteur de couleur du trou noir */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .color-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 8px;
+            padding: 8px 6px;
+            color: #e2e8f0;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: flex-start;
+        }
+        .color-btn.active {
+            border-color: #60a5fa;
+            background: rgba(96, 165, 250, 0.22);
+            color: #fff;
+            font-weight: 600;
+        }
+        .swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.35);
+        }
+    </style>
+</head>
+<body>
+
+    <video id="cam-video" playsinline autoplay muted></video>
+    <canvas id="glcanvas"></canvas>
+
+    <!-- Coin supérieur gauche : 4 étoiles en carré fixe (Caméra arrière dans le trou noir) -->
+    <div id="cam-trigger" title="">
+        <div class="cam-star c-tl"></div>
+        <div class="cam-star c-tr"></div>
+        <div class="cam-star c-bl"></div>
+        <div class="cam-star c-br"></div>
+    </div>
+
+    <!-- Coin supérieur droit : 3 étoiles en triangle fixe (Paramètres par double-tap) -->
+    <div id="secret-trigger" title="">
+        <div class="star-dot dot-1"></div>
+        <div class="star-dot dot-2"></div>
+        <div class="star-dot dot-3"></div>
+    </div>
+
+    <!-- Panneau de paramètres -->
+    <div id="settings-panel">
+        <div class="panel-header">
+            <h2>CALIBRAGE OPTIQUE</h2>
+            <button id="close-settings">✕</button>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Grosseur du trou noir</span>
+                <span id="val-size">100%</span>
+            </div>
+            <input type="range" id="slider-size" min="0.06" max="0.38" step="0.005" value="0.18">
+            <div class="ruler-container">
+                <div class="ruler-bar-wrap">
+                    <div id="visual-ruler"></div>
+                </div>
+                <div class="ruler-text" id="ruler-px">Diamètre réel : -- px</div>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Intensité des étoiles</span>
+                <span id="val-stars">100%</span>
+            </div>
+            <input type="range" id="slider-stars" min="0.2" max="2.5" step="0.05" value="1.0">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Luminosité globale</span>
+                <span id="val-brightness">100%</span>
+            </div>
+            <input type="range" id="slider-brightness" min="0.2" max="2.0" step="0.05" value="1.0">
+        </div>
+
+        <div class="control-group" style="margin-bottom: 0;">
+            <div class="control-label">
+                <span>Couleur du trou noir</span>
+            </div>
+            <div class="color-grid" id="color-grid">
+                <button type="button" class="color-btn active" data-color="normal">
+                    <span class="swatch" style="background: radial-gradient(circle, #111 40%, #94a3b8 100%);"></span>Naturel
+                </button>
+                <button type="button" class="color-btn" data-color="green">
+                    <span class="swatch" style="background: #22c55e;"></span>Vert
+                </button>
+                <button type="button" class="color-btn" data-color="violet">
+                    <span class="swatch" style="background: #a855f7;"></span>Violet
+                </button>
+                <button type="button" class="color-btn" data-color="blue">
+                    <span class="swatch" style="background: #3b82f6;"></span>Bleu
+                </button>
+                <button type="button" class="color-btn" data-color="red">
+                    <span class="swatch" style="background: #ef4444;"></span>Rouge
+                </button>
+                <button type="button" class="color-btn" data-color="orange">
+                    <span class="swatch" style="background: #f97316;"></span>Orange
+                </button>
+                <button type="button" class="color-btn" data-color="bw" style="grid-column: span 3; justify-content: center;">
+                    <span class="swatch" style="background: linear-gradient(90deg, #000 50%, #fff 50%);"></span>Noir et blanc
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        const canvas = document.getElementById('glcanvas');
+        const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+        const videoEl = document.getElementById('cam-video');
+
+        const COLOR_MAP = {
+            normal: [1.0, 1.0, 1.0],
+            green:  [0.25, 1.0, 0.45],
+            violet: [0.78, 0.35, 1.0],
+            blue:   [0.32, 0.68, 1.0],
+            red:    [1.0, 0.28, 0.28],
+            orange: [1.0, 0.58, 0.18],
+            bw:     [-1.0, -1.0, -1.0] // -1 signale le mode noir & blanc dans le shader
+        };
+
+        const state = {
+            bhRadius: parseFloat(localStorage.getItem('bhRadius')) || 0.18,
+            targetPresence: 1.0,
+            currentPresence: 1.0,
+            starIntensity: parseFloat(localStorage.getItem('starIntensity')) || 1.0,
+            brightness: parseFloat(localStorage.getItem('brightness')) || 1.0,
+            colorMode: localStorage.getItem('colorMode') || 'normal',
+            camActive: false,
+            camReady: false,
+            camStream: null
+        };
+
+        const vsSource = `
+            attribute vec2 a_position;
+            varying vec2 v_uv;
+            void main() {
+                v_uv = a_position * 0.5 + 0.5;
+                v_uv.y = 1.0 - v_uv.y;
+                gl_Position = vec4(a_position, 0.0, 1.0);
+            }
+        `;
+
+        // Fond étoilé fixe : aucune rotation globale du fond.
+        // Seule la couronne autour du trou noir se déforme et tourne (lentille gravitationnelle).
+        const fsSource = `
+            precision highp float;
+            varying vec2 v_uv;
+            uniform sampler2D u_image;
+            uniform sampler2D u_camera;
+            uniform float u_time;
+            uniform float u_aspect;
+            uniform float u_bhRadius;
+            uniform float u_presence;
+            uniform float u_starIntensity;
+            uniform float u_brightness;
+            uniform vec3 u_bhColor;
+            uniform float u_camActive;
+            uniform float u_camAspect;
+
+            mat2 rot(float a) {
+                float s = sin(a);
+                float c = cos(a);
+                return mat2(c, -s, s, c);
+            }
+
+            // Échantillonnage fixe de l'image de fond (sans rotation du fond étoilé)
+            vec3 sampleFixedSky(vec2 uv) {
+                vec2 center = vec2(0.5, 0.5);
+                vec2 d = uv - center;
+                float r = length(d);
+                if (r < 0.28) {
+                    float remappedR = 0.28 + (0.28 - r) * 0.85;
+                    vec2 dir = r > 0.0001 ? d / r : vec2(1.0, 0.0);
+                    uv = center + dir * remappedR;
+                }
+                vec2 mUv = abs(mod(uv - 1.0, 2.0) - 1.0);
+                return texture2D(u_image, mUv).rgb;
+            }
+
+            // Échantillonnage de la couronne déformée autour du trou noir
+            vec3 sampleCoronaSky(vec2 uv) {
+                vec2 mUv = abs(mod(uv - 1.0, 2.0) - 1.0);
+                return texture2D(u_image, mUv).rgb;
+            }
+
+            vec3 applyColorTint(vec3 col, vec3 tint, float strength) {
+                if (tint.r < 0.0) {
+                    float gray = dot(col, vec3(0.299, 0.587, 0.114));
+                    return mix(col, vec3(gray), strength);
+                }
+                vec3 tinted = col * tint * 1.25;
+                return mix(col, tinted, strength);
+            }
+
+            void main() {
+                vec2 center = vec2(0.5, 0.5);
+                vec2 p = v_uv - center;
+                p.x *= u_aspect;
+
+                float r = length(p);
+                float rs = u_bhRadius * u_presence;
+
+                // Fond étoilé strictement fixe
+                vec3 baseSky = sampleFixedSky(v_uv);
+
+                // Boost subtil des étoiles sur le fond fixe
+                float lumSky = dot(baseSky, vec3(0.299, 0.587, 0.114));
+                vec3 skyStarBoost = smoothstep(0.38, 0.95, lumSky) * baseSky * (u_starIntensity - 1.0);
+                vec3 color = max(vec3(0.0), baseSky + skyStarBoost);
+
+                if (u_presence > 0.001 && rs > 0.001) {
+                    // Zone de couronne autour du trou noir (distortion gravitationnelle animée)
+                    float coronaOuter = rs * 2.35;
+                    float coronaFactor = (1.0 - smoothstep(rs * 0.96, coronaOuter, r)) * u_presence;
+
+                    // Déformation radiale et tourbillon uniquement dans la couronne
+                    float invR2 = (rs * rs) / max(r * r, rs * rs * 0.25);
+                    float lensPull = clamp(invR2 * 0.55, 0.0, 0.78);
+                    float swirl = (u_time * 0.45) * exp(-max(r - rs, 0.0) / max(rs * 0.65, 0.01));
+
+                    vec2 coronaP = rot(swirl) * p;
+                    vec2 warpedP = mix(p, coronaP * (1.0 - lensPull * 0.45), coronaFactor);
+                    vec2 warpedUv = vec2(warpedP.x / u_aspect, warpedP.y) + center;
+
+                    vec3 coronaTex = sampleCoronaSky(warpedUv);
+
+                    // Anneaux lumineux et stries dynamiques de la couronne
+                    float angle = atan(p.y, p.x);
+                    float streaks = 0.75 + 0.25 * sin(angle * 6.0 - u_time * 2.2) * cos(angle * 4.0 + u_time * 1.4);
+                    float mainRing = exp(-pow((r - rs * 1.22) / max(rs * 0.18, 0.004), 2.0));
+                    float photonRing = exp(-pow((r - rs * 1.03) / max(rs * 0.045, 0.002), 2.0));
+
+                    vec3 ringGlow = vec3(0.85, 0.9, 1.0) * (mainRing * 0.42 * streaks + photonRing * 0.55) * u_presence;
+                    vec3 coronaCombined = coronaTex + ringGlow;
+
+                    // Application de la couleur choisie uniquement sur la couronne et l'intérieur du trou noir
+                    coronaCombined = applyColorTint(coronaCombined, u_bhColor, 0.85);
+
+                    // Intégration fluide de la couronne sur le fond fixe
+                    color = mix(color, coronaCombined, clamp(coronaFactor * 1.15, 0.0, 1.0));
+
+                    // Intérieur du trou noir (disque strictement borné à rs, sans débordement)
+                    float insideMask = 1.0 - smoothstep(rs * 0.985, rs * 1.0, r);
+                    vec3 insideColor = vec3(0.0);
+
+                    if (u_camActive > 0.5) {
+                        // Coordonnées normalisées dans le disque [-1, 1] pour afficher la caméra sans déborder
+                        vec2 normDisk = clamp(p / max(rs, 0.0001), -1.0, 1.0);
+                        vec2 camUv = normDisk * 0.5 + 0.5;
+                        // Aspect-fit / cover centré à l'intérieur du cercle
+                        if (u_camAspect > 1.0) {
+                            camUv.x = (camUv.x - 0.5) / u_camAspect + 0.5;
+                        } else if (u_camAspect > 0.01) {
+                            camUv.y = (camUv.y - 0.5) * u_camAspect + 0.5;
+                        }
+                        camUv = clamp(camUv, 0.001, 0.999);
+                        camUv.y = 1.0 - camUv.y;
+                        insideColor = texture2D(u_camera, camUv).rgb;
+                        insideColor = applyColorTint(insideColor, u_bhColor, 0.45);
+                    } else {
+                        insideColor = applyColorTint(vec3(0.01, 0.01, 0.015), u_bhColor, 0.5);
+                    }
+
+                    color = mix(color, insideColor, insideMask);
+                }
+
+                color *= u_brightness;
+                gl_FragColor = vec4(max(vec3(0.0), color), 1.0);
+            }
+        `;
+
+        function createShader(gl, type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            return shader;
+        }
+
+        const program = gl.createProgram();
+        gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
+        gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
+        gl.linkProgram(program);
+        gl.useProgram(program);
+
+        const posBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+            -1, -1,  1, -1, -1,  1,
+            -1,  1,  1, -1,  1,  1
+        ]), gl.STATIC_DRAW);
+
+        const posLoc = gl.getAttribLocation(program, 'a_position');
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        const uImage = gl.getUniformLocation(program, 'u_image');
+        const uCamera = gl.getUniformLocation(program, 'u_camera');
+        const uTime = gl.getUniformLocation(program, 'u_time');
+        const uAspect = gl.getUniformLocation(program, 'u_aspect');
+        const uBhRadius = gl.getUniformLocation(program, 'u_bhRadius');
+        const uPresence = gl.getUniformLocation(program, 'u_presence');
+        const uStarIntensity = gl.getUniformLocation(program, 'u_starIntensity');
+        const uBrightness = gl.getUniformLocation(program, 'u_brightness');
+        const uBhColor = gl.getUniformLocation(program, 'u_bhColor');
+        const uCamActive = gl.getUniformLocation(program, 'u_camActive');
+        const uCamAspect = gl.getUniformLocation(program, 'u_camAspect');
+
+        // Texture image fixe
+        const skyTexture = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, skyTexture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([5, 8, 15, 255]));
+        gl.uniform1i(uImage, 0);
+
+        const img = new Image();
+        img.src = './image.jpeg';
+        img.onload = () => {
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindTexture(gl.TEXTURE_2D, skyTexture);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        };
+
+        // Texture caméra arrière
+        const camTexture = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, camTexture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+        gl.uniform1i(uCamera, 1);
+
+        function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            updateRulerUI();
+        }
+        window.addEventListener('resize', resize);
+        window.addEventListener('orientationchange', () => setTimeout(resize, 150));
+
+        // Caméra arrière via les 4 étoiles en carré (coin supérieur gauche)
+        const camTrigger = document.getElementById('cam-trigger');
+        const camStars = document.querySelectorAll('.cam-star');
+
+        async function toggleRearCamera() {
+            if (state.camActive) {
+                if (state.camStream) {
+                    state.camStream.getTracks().forEach(t => t.stop());
+                    state.camStream = null;
+                }
+                videoEl.srcObject = null;
+                state.camActive = false;
+                state.camReady = false;
+                camStars.forEach(s => s.classList.remove('active'));
+                return;
+            }
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: { ideal: 'environment' }
+                    },
+                    audio: false
+                });
+                state.camStream = stream;
+                videoEl.srcObject = stream;
+                await videoEl.play();
+                state.camActive = true;
+                state.camReady = true;
+                camStars.forEach(s => s.classList.add('active'));
+            } catch (err) {
+                state.camActive = false;
+                state.camReady = false;
+                camStars.forEach(s => s.classList.remove('active'));
+            }
+        }
+
+        camTrigger.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleRearCamera();
+        });
+
+        // Réglages
+        const secretTrigger = document.getElementById('secret-trigger');
+        const settingsPanel = document.getElementById('settings-panel');
+        const closeSettings = document.getElementById('close-settings');
+        const sliderSize = document.getElementById('slider-size');
+        const sliderStars = document.getElementById('slider-stars');
+        const sliderBrightness = document.getElementById('slider-brightness');
+        const visualRuler = document.getElementById('visual-ruler');
+        const rulerPxText = document.getElementById('ruler-px');
+        const colorButtons = document.querySelectorAll('.color-btn');
+
+        sliderSize.value = state.bhRadius;
+        sliderStars.value = state.starIntensity;
+        sliderBrightness.value = state.brightness;
+
+        function setColorMode(mode) {
+            state.colorMode = COLOR_MAP[mode] ? mode : 'normal';
+            localStorage.setItem('colorMode', state.colorMode);
+            colorButtons.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.color === state.colorMode);
+            });
+        }
+        setColorMode(state.colorMode);
+
+        colorButtons.forEach(btn => {
+            btn.addEventListener('click', () => setColorMode(btn.dataset.color));
+        });
+
+        function updateRulerUI() {
+            const minDim = Math.min(window.innerWidth, window.innerHeight);
+            const diameterPx = Math.round(minDim * state.bhRadius * 2);
+            const clampedBarWidth = Math.min(diameterPx, 260);
+            visualRuler.style.width = clampedBarWidth + 'px';
+            rulerPxText.textContent = `Diamètre réel : ${diameterPx} px`;
+
+            document.getElementById('val-size').textContent = Math.round((state.bhRadius / 0.18) * 100) + '%';
+            document.getElementById('val-stars').textContent = Math.round(state.starIntensity * 100) + '%';
+            document.getElementById('val-brightness').textContent = Math.round(state.brightness * 100) + '%';
+        }
+
+        sliderSize.addEventListener('input', (e) => {
+            state.bhRadius = parseFloat(e.target.value);
+            localStorage.setItem('bhRadius', state.bhRadius);
+            updateRulerUI();
+        });
+
+        sliderStars.addEventListener('input', (e) => {
+            state.starIntensity = parseFloat(e.target.value);
+            localStorage.setItem('starIntensity', state.starIntensity);
+            updateRulerUI();
+        });
+
+        sliderBrightness.addEventListener('input', (e) => {
+            state.brightness = parseFloat(e.target.value);
+            localStorage.setItem('brightness', state.brightness);
+            updateRulerUI();
+        });
+
+        function addDoubleTapListener(element, callback) {
+            let lastTap = 0;
+            element.addEventListener('pointerdown', (e) => {
+                const now = Date.now();
+                const delta = now - lastTap;
+                if (delta > 40 && delta < 350) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    callback(e);
+                    lastTap = 0;
+                } else {
+                    lastTap = now;
+                }
+            });
+        }
+
+        // Double-tap sur les 3 étoiles en triangle (haut droit) -> ouvre/ferme les paramètres
+        addDoubleTapListener(secretTrigger, () => {
+            settingsPanel.classList.toggle('visible');
+            updateRulerUI();
+        });
+
+        closeSettings.addEventListener('click', () => {
+            settingsPanel.classList.remove('visible');
+        });
+
+        // Double-tap sur le trou noir -> fait disparaître le trou noir et affiche l'image fixe (et inversement)
+        addDoubleTapListener(canvas, (e) => {
+            if (settingsPanel.classList.contains('visible')) return;
+
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 2;
+            const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+            const minDim = Math.min(window.innerWidth, window.innerHeight);
+            const hitRadius = Math.max(minDim * state.bhRadius * 1.45, 85);
+
+            if (dist <= hitRadius) {
+                state.targetPresence = state.targetPresence > 0.5 ? 0.0 : 1.0;
+            }
+        });
+
+        // Plein écran au premier toucher
+        document.body.addEventListener('click', (e) => {
+            if (e.target.closest('#settings-panel') || e.target.closest('#secret-trigger') || e.target.closest('#cam-trigger')) return;
+            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+        }, { once: true });
+
+        resize();
+        const startTime = performance.now();
+
+        function render(now) {
+            const elapsed = (now - startTime) * 0.001;
+            state.currentPresence += (state.targetPresence - state.currentPresence) * 0.09;
+
+            let camAspect = 1.0;
+            const hasVideoFrame = state.camActive && state.camReady && videoEl.readyState >= 2 && videoEl.videoWidth > 0;
+            if (hasVideoFrame) {
+                gl.activeTexture(gl.TEXTURE1);
+                gl.bindTexture(gl.TEXTURE_2D, camTexture);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, videoEl);
+                camAspect = videoEl.videoWidth / videoEl.videoHeight;
+            }
+
+            const rgb = COLOR_MAP[state.colorMode] || COLOR_MAP.normal;
+
+            gl.uniform1f(uTime, elapsed);
+            gl.uniform1f(uAspect, canvas.width / canvas.height);
+            gl.uniform1f(uBhRadius, state.bhRadius);
+            gl.uniform1f(uPresence, state.currentPresence);
+            gl.uniform1f(uStarIntensity, state.starIntensity);
+            gl.uniform1f(uBrightness, state.brightness);
+            gl.uniform3f(uBhColor, rgb[0], rgb[1], rgb[2]);
+            gl.uniform1f(uCamActive, hasVideoFrame ? 1.0 : 0.0);
+            gl.uniform1f(uCamAspect, camAspect);
+
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+            requestAnimationFrame(render);
+        }
+
+        requestAnimationFrame(render);
+    </script>
+</body>
+</html>
+index.html
+Affichage de index.html.
