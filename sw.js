@@ -1,4 +1,4 @@
-const CACHE_NAME = 'singularity-magic-v3';
+const CACHE_NAME = 'singularity-magic-v4';
 const ASSETS = [
     './',
     './index.html',
