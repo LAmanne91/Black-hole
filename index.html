@@ -45,7 +45,7 @@
             z-index: -1;
         }
 
-        /* Coin supérieur gauche : 4 étoiles en carré fixe -> Caméra arrière */
+        /* Coin supérieur gauche : 4 étoiles en carré fixe -> Caméra grand angle + détourage objet */
         #cam-trigger {
             position: fixed;
             top: max(8px, env(safe-area-inset-top));
@@ -143,13 +143,13 @@
             cursor: pointer;
         }
         .control-group {
-            margin-bottom: 16px;
+            margin-bottom: 15px;
         }
         .control-label {
             display: flex;
             justify-content: space-between;
             font-size: 13px;
-            margin-bottom: 8px;
+            margin-bottom: 7px;
             color: #cbd5e1;
         }
         input[type="range"] {
@@ -176,12 +176,12 @@
             background: rgba(0, 0, 0, 0.6);
             border: 1px solid rgba(255,255,255,0.1);
             border-radius: 8px;
-            padding: 10px;
+            padding: 9px;
             text-align: center;
         }
         .ruler-bar-wrap {
             position: relative;
-            height: 24px;
+            height: 22px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -248,7 +248,7 @@
     <video id="cam-video" playsinline autoplay muted></video>
     <canvas id="glcanvas"></canvas>
 
-    <!-- 4 étoiles en carré fixe (haut gauche) : Caméra arrière dans le trou noir -->
+    <!-- 4 étoiles en carré fixe (haut gauche) : Caméra grand angle + détourage objet -->
     <div id="cam-trigger">
         <div class="cam-star c-tl"></div>
         <div class="cam-star c-tr"></div>
@@ -282,6 +282,14 @@
                 </div>
                 <div class="ruler-text" id="ruler-px">Diamètre réel : -- px</div>
             </div>
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+                <span>Sensibilité détourage objet</span>
+                <span id="val-cutout">55%</span>
+            </div>
+            <input type="range" id="slider-cutout" min="0.1" max="0.95" step="0.02" value="0.55">
         </div>
 
         <div class="control-group">
@@ -353,6 +361,7 @@
 
         const state = {
             bhRadius: parseFloat(localStorage.getItem('bhRadius')) || 0.18,
+            cutoutSensitivity: parseFloat(localStorage.getItem('cutoutSensitivity')) || 0.55,
             targetPresence: 1.0,
             currentPresence: 1.0,
             starIntensity: parseFloat(localStorage.getItem('starIntensity')) || 1.0,
@@ -394,6 +403,7 @@
             uniform vec3 u_bhColor;
             uniform float u_camActive;
             uniform float u_camAspect;
+            uniform float u_cutoutSens;
 
             mat2 rot(float a) {
                 float s = sin(a);
@@ -401,7 +411,7 @@
                 return mat2(c, -s, s, c);
             }
 
-            // Recadrage "cover" pour remplir l'écran en portrait et paysage sans déformation
+            // Recadrage plein écran sans déformation (portrait et paysage)
             vec2 getCoverUv(vec2 uv) {
                 float screenAspect = u_res.x / max(u_res.y, 1.0);
                 vec2 cUv = uv - 0.5;
@@ -413,10 +423,26 @@
                 return cUv + 0.5;
             }
 
-            // Échantillonnage fixe de la photo de fond
-            vec3 sampleFixedSky(vec2 uv) {
+            // Échantillonne le ciel étoilé de la photo en masquant le trou noir central d'origine
+            vec3 sampleCleanSky(vec2 uv) {
                 vec2 cUv = getCoverUv(uv);
+                vec2 d = cUv - 0.5;
+                float r = length(d);
+                if (r < 0.24) {
+                    float remappedR = 0.24 + (0.24 - r) * 0.85;
+                    vec2 dir = r > 0.0001 ? d / r : vec2(1.0, 0.0);
+                    cUv = 0.5 + dir * remappedR;
+                }
                 vec2 mUv = abs(mod(cUv - 1.0, 2.0) - 1.0);
+                return texture2D(u_image, mUv).rgb;
+            }
+
+            // Échantillonne directement la photo d'origine avec le trou noir central
+            vec3 samplePhotoWithBlackHole(vec2 uv, float scaleRatio) {
+                vec2 cUv = getCoverUv(uv);
+                vec2 d = (cUv - 0.5) * scaleRatio;
+                vec2 scaledUv = d + 0.5;
+                vec2 mUv = abs(mod(scaledUv - 1.0, 2.0) - 1.0);
                 return texture2D(u_image, mUv).rgb;
             }
 
@@ -429,52 +455,117 @@
                 return mix(col, tinted, strength);
             }
 
+            // Champ d'étoiles en mouvement autour du trou noir
+            float movingStars(vec2 p, float rs) {
+                float r = length(p);
+                // Mouvement orbital des étoiles autour du centre
+                float angularSpeed = 0.14 + 0.18 * exp(-r / max(rs * 1.8, 0.05));
+                vec2 rotP = rot(u_time * angularSpeed) * p;
+
+                float total = 0.0;
+                // Couche 1 d'étoiles mobiles
+                vec2 g1 = rotP * 24.0;
+                vec2 id1 = floor(g1);
+                vec2 gv1 = fract(g1) - 0.5;
+                float n1 = fract(sin(dot(id1, vec2(127.1, 311.7))) * 43758.5453);
+                if (n1 > 0.955) {
+                    float twinkle = 0.65 + 0.35 * sin(u_time * 3.0 + n1 * 80.0);
+                    total += smoothstep(0.16, 0.0, length(gv1)) * twinkle * ((n1 - 0.955) * 22.0);
+                }
+
+                // Couche 2 d'étoiles plus fines
+                vec2 rotP2 = rot(-u_time * 0.08) * p;
+                vec2 g2 = rotP2 * 40.0 + vec2(3.7, 9.2);
+                vec2 id2 = floor(g2);
+                vec2 gv2 = fract(g2) - 0.5;
+                float n2 = fract(sin(dot(id2, vec2(269.5, 183.3))) * 43758.5453);
+                if (n2 > 0.965) {
+                    float twinkle2 = 0.6 + 0.4 * cos(u_time * 2.4 + n2 * 50.0);
+                    total += smoothstep(0.14, 0.0, length(gv2)) * twinkle2 * ((n2 - 0.965) * 26.0);
+                }
+
+                return total;
+            }
+
+            // Détourage actif de l'objet (ex: bague dans la main) pour n'afficher que l'objet
+            vec4 extractObjectOnly(vec2 camUv, vec2 normDisk) {
+                vec3 col = texture2D(u_camera, camUv).rgb;
+
+                // Échantillonnage de la bordure périphérique du cadre (main / arrière-plan autour de l'objet)
+                vec3 bg1 = texture2D(u_camera, vec2(0.18, 0.18)).rgb;
+                vec3 bg2 = texture2D(u_camera, vec2(0.82, 0.18)).rgb;
+                vec3 bg3 = texture2D(u_camera, vec2(0.18, 0.82)).rgb;
+                vec3 bg4 = texture2D(u_camera, vec2(0.82, 0.82)).rgb;
+                vec3 bgAvg = (bg1 + bg2 + bg3 + bg4) * 0.25;
+
+                // Différence chromatique et lumineuse par rapport au fond/main
+                float diffBg = length(col - bgAvg);
+
+                // Détection de teinte chair/peau (main) pour l'éliminer
+                float maxC = max(col.r, max(col.g, col.b));
+                float minC = min(col.r, min(col.g, col.b));
+                float sat = (maxC - minC) / max(maxC, 0.001);
+                bool isSkinTone = (col.r > 0.32 && col.g > 0.18 && col.b > 0.10 &&
+                                   (col.r - col.g) > 0.04 && col.r > col.b && sat < 0.65);
+
+                // Détection d'éclat / contraste local (bague métallique, pierre, objet brillant ou sombre)
+                vec2 px = vec2(0.006, 0.006);
+                vec3 cL = texture2D(u_camera, clamp(camUv - vec2(px.x, 0.0), 0.001, 0.999)).rgb;
+                vec3 cR = texture2D(u_camera, clamp(camUv + vec2(px.x, 0.0), 0.001, 0.999)).rgb;
+                vec3 cU = texture2D(u_camera, clamp(camUv - vec2(0.0, px.y), 0.001, 0.999)).rgb;
+                vec3 cD = texture2D(u_camera, clamp(camUv + vec2(0.0, px.y), 0.001, 0.999)).rgb;
+                float edge = length(cR - cL) + length(cD - cU);
+
+                float lum = dot(col, vec3(0.299, 0.587, 0.114));
+                float specular = smoothstep(0.68, 0.95, lum) * 0.45;
+
+                // Score de présence de l'objet
+                float skinPenalty = isSkinTone ? 0.32 : 0.0;
+                float objectScore = diffBg * 1.15 + edge * 0.75 + specular - skinPenalty;
+
+                // Priorité douce au centre (là où l'objet est tenu)
+                float centerBias = 1.0 - smoothstep(0.25, 0.95, length(normDisk));
+                objectScore += centerBias * 0.12;
+
+                float threshold = mix(0.68, 0.16, u_cutoutSens);
+                float mask = smoothstep(threshold - 0.07, threshold + 0.07, objectScore);
+
+                return vec4(col, mask);
+            }
+
             void main() {
                 float minDim = min(u_res.x, u_res.y);
-                // Coordonnées centrées normalisées sur le plus petit côté (identique portrait & paysage)
                 vec2 p = (v_uv - 0.5) * (u_res / max(minDim, 1.0));
                 float r = length(p);
-                float rs = u_bhRadius * u_presence;
+                float rs = u_bhRadius;
 
-                // 1. Fond étoilé strictement fixe
-                vec3 baseSky = sampleFixedSky(v_uv);
-                float lumSky = dot(baseSky, vec3(0.299, 0.587, 0.114));
-                vec3 skyStarBoost = smoothstep(0.35, 0.95, lumSky) * baseSky * (u_starIntensity - 1.0);
-                vec3 color = max(vec3(0.0), baseSky + skyStarBoost);
+                // 1. Image de fond fixe (sans trou noir)
+                vec3 cleanSky = sampleCleanSky(v_uv);
 
-                // 2. Couronne animée + trou noir (disparaît complètement au double-tap)
-                if (u_presence > 0.001 && rs > 0.001) {
-                    float coronaOuter = rs * 2.45;
-                    float coronaFactor = (1.0 - smoothstep(rs * 0.96, coronaOuter, r)) * u_presence;
+                // 2. Photo du trou noir central (mise à l'échelle selon le réglage de grosseur)
+                // Dans la photo d'origine, le rayon du trou noir central vaut ~0.165
+                float scaleRatio = 0.165 / max(rs, 0.02);
+                vec3 photoBH = samplePhotoWithBlackHole(v_uv, scaleRatio);
+                photoBH = applyColorTint(photoBH, u_bhColor, 0.75);
 
-                    // Effet de lentille gravitationnelle et tourbillon uniquement dans la couronne
-                    float invR2 = (rs * rs) / max(r * r, rs * rs * 0.2);
-                    float lensPull = clamp(invR2 * 0.65, 0.0, 0.85);
-                    float swirl = (u_time * 0.55) * exp(-max(r - rs, 0.0) / max(rs * 0.7, 0.01));
+                // Apparition / disparition fluide uniquement de l'image du trou noir central
+                float bhZone = 1.0 - smoothstep(rs * 0.95, rs * 1.45, r);
+                vec3 color = mix(cleanSky, photoBH, bhZone * u_presence);
 
-                    vec2 coronaP = rot(swirl) * p;
-                    vec2 warpedP = mix(p, coronaP * (1.0 - lensPull * 0.5), coronaFactor);
-                    vec2 warpedUv = warpedP * (minDim / u_res) + 0.5;
+                // 3. Mouvement d'étoiles autour du trou noir (en dehors du disque noir central)
+                float outsideCore = smoothstep(rs * 0.98 * u_presence, rs * 1.18 * u_presence + 0.01, r);
+                float stars = movingStars(p, rs) * outsideCore * u_starIntensity;
+                color += vec3(0.88, 0.93, 1.0) * stars;
 
-                    vec3 coronaTex = sampleFixedSky(warpedUv);
+                // Boost des étoiles existantes
+                float lum = dot(color, vec3(0.299, 0.587, 0.114));
+                vec3 starBoost = smoothstep(0.38, 0.95, lum) * color * (u_starIntensity - 1.0);
+                color = max(vec3(0.0), color + starBoost);
 
-                    // Stries lumineuses et anneau de photons en rotation autour du disque noir
-                    float angle = atan(p.y, p.x);
-                    float streaks = 0.72 + 0.28 * sin(angle * 7.0 - u_time * 2.4) * cos(angle * 4.0 + u_time * 1.5);
-                    float mainRing = exp(-pow((r - rs * 1.24) / max(rs * 0.20, 0.004), 2.0));
-                    float photonRing = exp(-pow((r - rs * 1.03) / max(rs * 0.05, 0.002), 2.0));
-
-                    vec3 ringGlow = vec3(0.88, 0.92, 1.0) * (mainRing * 0.52 * streaks + photonRing * 0.7) * u_presence;
-                    vec3 coronaCombined = coronaTex + ringGlow;
-                    coronaCombined = applyColorTint(coronaCombined, u_bhColor, 0.85);
-
-                    color = mix(color, coronaCombined, clamp(coronaFactor * 1.15, 0.0, 1.0));
-
-                    // 3. Intérieur du trou noir (strictement borné au cercle rs, sans débordement)
-                    float insideMask = 1.0 - smoothstep(rs * 0.985, rs * 1.0, r);
-                    vec3 insideColor = vec3(0.0);
-
-                    if (u_camActive > 0.5) {
+                // 4. Caméra grand angle + détourage actif de l'objet dans le trou noir central
+                if (u_camActive > 0.5 && u_presence > 0.05) {
+                    float insideMask = (1.0 - smoothstep(rs * 0.94, rs * 0.99, r)) * u_presence;
+                    if (insideMask > 0.001) {
                         vec2 normDisk = clamp(p / max(rs, 0.0001), -1.0, 1.0);
                         vec2 camUv = normDisk * 0.5 + 0.5;
                         if (u_camAspect > 1.0) {
@@ -484,13 +575,13 @@
                         }
                         camUv = clamp(camUv, 0.001, 0.999);
                         camUv.y = 1.0 - camUv.y;
-                        insideColor = texture2D(u_camera, camUv).rgb;
-                        insideColor = applyColorTint(insideColor, u_bhColor, 0.4);
-                    } else {
-                        insideColor = applyColorTint(vec3(0.01, 0.01, 0.015), u_bhColor, 0.45);
-                    }
 
-                    color = mix(color, insideColor, insideMask);
+                        vec4 cutoutObj = extractObjectOnly(camUv, normDisk);
+                        vec3 objColor = applyColorTint(cutoutObj.rgb, u_bhColor, 0.25);
+
+                        // Seul l'objet détouré s'affiche sur le fond noir du trou noir
+                        color = mix(color, objColor, insideMask * cutoutObj.a);
+                    }
                 }
 
                 color *= u_brightness;
@@ -534,8 +625,8 @@
         const uBhColor = gl.getUniformLocation(program, 'u_bhColor');
         const uCamActive = gl.getUniformLocation(program, 'u_camActive');
         const uCamAspect = gl.getUniformLocation(program, 'u_camAspect');
+        const uCutoutSens = gl.getUniformLocation(program, 'u_cutoutSens');
 
-        // Création d'un fond étoilé de secours (évite tout écran noir si la photo tarde ou est mal nommée)
         function createFallbackStarCanvas() {
             const c = document.createElement('canvas');
             c.width = 1024;
@@ -553,6 +644,10 @@
                 ctx.arc(x, y, r, 0, Math.PI * 2);
                 ctx.fill();
             }
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(512, 512, 168, 0, Math.PI * 2);
+            ctx.fill();
             return c;
         }
 
@@ -566,7 +661,6 @@
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, createFallbackStarCanvas());
         gl.uniform1i(uImage, 0);
 
-        // Chargement automatique de votre photo (teste plusieurs extensions courantes)
         const imageCandidates = ['./image.jpeg', './image.jpg', './image.JPEG', './image.JPG', './image.png'];
         function tryLoadImage(index) {
             if (index >= imageCandidates.length) return;
@@ -582,7 +676,6 @@
         }
         tryLoadImage(0);
 
-        // Texture caméra arrière
         const camTexture = gl.createTexture();
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, camTexture);
@@ -603,9 +696,52 @@
         window.addEventListener('resize', resize);
         window.addEventListener('orientationchange', () => setTimeout(resize, 150));
 
-        // Caméra arrière (4 étoiles en carré en haut à gauche)
+        // Ouverture de la caméra arrière GRAND ANGLE (0.5x / Ultra Wide)
         const camTrigger = document.getElementById('cam-trigger');
         const camStars = document.querySelectorAll('.cam-star');
+
+        async function getUltraWideStream() {
+            // 1. Demande initiale pour débloquer les labels de caméras sur iOS
+            let initialStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'environment' } },
+                audio: false
+            });
+
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter(d => d.kind === 'videoinput');
+                // Recherche de l'objectif grand-angle arrière ("ultra", "0.5", "wide")
+                const ultraWideCam = videoInputs.find(d => {
+                    const label = (d.label || '').toLowerCase();
+                    return (label.includes('back') || label.includes('arrière') || label.includes('rear')) &&
+                           (label.includes('ultra') || label.includes('0.5') || label.includes('wide'));
+                });
+
+                if (ultraWideCam && ultraWideCam.deviceId) {
+                    initialStream.getTracks().forEach(t => t.stop());
+                    const uwStream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            deviceId: { exact: ultraWideCam.deviceId },
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 }
+                        },
+                        audio: false
+                    });
+                    return uwStream;
+                }
+
+                // Sinon tente le zoom minimal (0.5x) si supporté par le capteur
+                const track = initialStream.getVideoTracks()[0];
+                if (track && track.getCapabilities) {
+                    const caps = track.getCapabilities();
+                    if (caps.zoom && typeof caps.zoom.min === 'number') {
+                        await track.applyConstraints({ advanced: [{ zoom: caps.zoom.min }] }).catch(() => {});
+                    }
+                }
+            } catch (e) {}
+
+            return initialStream;
+        }
 
         async function toggleRearCamera() {
             if (state.camActive) {
@@ -619,12 +755,11 @@
                 camStars.forEach(s => s.classList.remove('active'));
                 return;
             }
+
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: 'environment' } },
-                    audio: false
-                });
+                const stream = await getUltraWideStream();
                 state.camStream = stream;
                 videoEl.srcObject = stream;
                 await videoEl.play();
@@ -644,11 +779,12 @@
             toggleRearCamera();
         });
 
-        // Interface des paramètres
+        // Paramètres
         const secretTrigger = document.getElementById('secret-trigger');
         const settingsPanel = document.getElementById('settings-panel');
         const closeSettings = document.getElementById('close-settings');
         const sliderSize = document.getElementById('slider-size');
+        const sliderCutout = document.getElementById('slider-cutout');
         const sliderStars = document.getElementById('slider-stars');
         const sliderBrightness = document.getElementById('slider-brightness');
         const visualRuler = document.getElementById('visual-ruler');
@@ -656,6 +792,7 @@
         const colorButtons = document.querySelectorAll('.color-btn');
 
         sliderSize.value = state.bhRadius;
+        sliderCutout.value = state.cutoutSensitivity;
         sliderStars.value = state.starIntensity;
         sliderBrightness.value = state.brightness;
 
@@ -674,7 +811,9 @@
             const diameterPx = Math.round(minDim * state.bhRadius * 2);
             visualRuler.style.width = Math.min(diameterPx, 260) + 'px';
             rulerPxText.textContent = `Diamètre réel : ${diameterPx} px`;
+
             document.getElementById('val-size').textContent = Math.round((state.bhRadius / 0.18) * 100) + '%';
+            document.getElementById('val-cutout').textContent = Math.round(state.cutoutSensitivity * 100) + '%';
             document.getElementById('val-stars').textContent = Math.round(state.starIntensity * 100) + '%';
             document.getElementById('val-brightness').textContent = Math.round(state.brightness * 100) + '%';
         }
@@ -682,6 +821,11 @@
         sliderSize.addEventListener('input', (e) => {
             state.bhRadius = parseFloat(e.target.value);
             localStorage.setItem('bhRadius', state.bhRadius);
+            updateRulerUI();
+        });
+        sliderCutout.addEventListener('input', (e) => {
+            state.cutoutSensitivity = parseFloat(e.target.value);
+            localStorage.setItem('cutoutSensitivity', state.cutoutSensitivity);
             updateRulerUI();
         });
         sliderStars.addEventListener('input', (e) => {
@@ -711,14 +855,13 @@
             });
         }
 
-        // Double-tap sur les 3 étoiles en haut à droite -> Paramètres
         addDoubleTapListener(secretTrigger, () => {
             settingsPanel.classList.toggle('visible');
             updateRulerUI();
         });
         closeSettings.addEventListener('click', () => settingsPanel.classList.remove('visible'));
 
-        // Double-tap sur le trou noir -> Fait disparaître le trou noir (image fixe) / réapparaître
+        // Double-tap au centre : fait apparaître ou disparaître l'image du trou noir central
         addDoubleTapListener(canvas, (e) => {
             if (settingsPanel.classList.contains('visible')) return;
             const cx = window.innerWidth / 2;
@@ -759,6 +902,7 @@
             gl.uniform3f(uBhColor, rgb[0], rgb[1], rgb[2]);
             gl.uniform1f(uCamActive, hasVideoFrame ? 1.0 : 0.0);
             gl.uniform1f(uCamAspect, camAspect);
+            gl.uniform1f(uCutoutSens, state.cutoutSensitivity);
 
             gl.drawArrays(gl.TRIANGLES, 0, 6);
             requestAnimationFrame(render);
